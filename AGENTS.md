@@ -125,6 +125,10 @@ For a forced rebuild, use `docker compose build --no-cache` followed by
   the user asks for it.
 - Keep README, validation notes and version metadata synchronized when
   preparing releases. Do not bump versions for unrelated edits.
+- The web UI displays the release tag as `v` followed by
+  `cw_replay.__version__`, including in Docker and source archives.
+  Before tagging a release, verify that the tag matches this value and
+  that `pyproject.toml` contains the same version without the `v` prefix.
 
 ## Evolving project instructions
 

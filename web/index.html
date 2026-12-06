@@ -14,7 +14,7 @@
       <h1>CW Contest Replay <span class="r1">/</span> 2BSIQ</h1>
       <p class="muted">Del log al vídeo · R1 esquerra · R2 dreta</p>
     </div>
-    <span class="badge">LOCAL · V0.3 MVP</span>
+    <span id="version" class="badge">LOCAL</span>
   </header>
   <div class="layout">
     <aside>
@@ -72,10 +72,12 @@
         <div class="row">
           <div class="grow">
             <select id="duration">
+              <option value="1">1 min</option>
               <option value="5">5 min</option>
               <option value="10" selected>10 min</option>
               <option value="15">15 min</option>
               <option value="30">30 min</option>
+              <option value="60">60 min</option>
             </select>
           </div>
           <button id="best" disabled>Millor interval · rate</button>

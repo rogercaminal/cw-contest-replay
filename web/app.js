@@ -4,6 +4,7 @@
 const state = { files: [], contest: null, source: null, page: 0, busy: false };
 const PAGE_SIZE = 50;
 const BLOCK_SECONDS = 600;
+const MAX_CLIP_SECONDS = 3600;
 const CHART = { left: 48, right: 986, top: 10, bottom: 154 };
 const $ = (id) => document.getElementById(id);
 
@@ -94,6 +95,7 @@ async function scanFiles() {
   if (state.busy) return;
   try {
     const files = await api("/api/files");
+    $("version").textContent = "LOCAL · " + files.version;
     state.files = files.audio;
     $("log").replaceChildren();
     for (const file of files.logs) $("log").add(new Option(file, file));
@@ -233,12 +235,17 @@ function drawClipSummary() {
   const start = first.t - config.before;
   const end = last.t + config.after;
   const duration = end - start;
+  if (duration < .1 || duration > MAX_CLIP_SECONDS) {
+    $("clip").textContent = "Durada admesa: de 0,1 s a 60 min.";
+    return;
+  }
   const count = state.contest.qsos.filter((qso) =>
     qso.t >= start && qso.t < end && (!config.valid || valid(qso))
   ).length;
   $("clip").textContent = first.call + " → " + last.call + " · " +
     formatUtc(start) + " – " + formatUtc(end) + " · " +
-    Math.floor(duration / 60) + "m " + (duration % 60).toFixed(1) + "s · " + count + " QSO";
+    Math.floor(duration / 60) + "m " + (duration % 60).toFixed(1) + "s · " +
+    count + " QSO · " + Math.round(count * 3600 / duration) + " QSO/h";
 }
 
 function timelineBounds() {
@@ -303,12 +310,17 @@ function drawTimeline() {
   }
 }
 
+function selectionWindowSeconds() {
+  const { before, after } = settings();
+  return Math.min(Number($("duration").value) * 60, MAX_CLIP_SECONDS - before - after);
+}
+
 async function selectBest() {
   if (!state.contest || state.busy) return;
   try {
     const best = await api("/api/best", {
       log: state.source.log,
-      seconds: Number($("duration").value) * 60,
+      seconds: selectionWindowSeconds(),
       valid: $("valid").checked,
     });
     if (!best.count) return;
@@ -327,7 +339,7 @@ function selectFromTimeline(event) {
   const fraction = Math.max(0, Math.min(1, (x - CHART.left) / (CHART.right - CHART.left)));
   const [start, end] = timelineBounds();
   const time = start + fraction * (end - start);
-  const half = Number($("duration").value) * 30;
+  const half = selectionWindowSeconds() / 2;
   const qsos = state.contest.qsos.filter((qso) => qso.t >= time - half && qso.t < time + half);
   if (qsos.length) chooseClip(qsos[0], qsos[qsos.length - 1]);
 }

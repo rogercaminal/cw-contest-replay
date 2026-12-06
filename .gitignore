@@ -6,3 +6,4 @@ contests/*
 !contests/.gitkeep
 output/*
 !output/.gitkeep
+.DS_Store

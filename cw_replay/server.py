@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from . import __version__
 from .audio import plan_audio, probe_recording, validate_coverage
 from .dxlog import load_contest
 from .models import Clip, Contest, Correction, Recording
@@ -246,6 +247,7 @@ class Handler(BaseHTTPRequestHandler):
                 and item.suffix.lower() in (".dxn", ".mp3")
             ]
             self.send_json({
+                "version": f"v{__version__}",
                 "logs": sorted(f for f in files if f.lower().endswith(".dxn")),
                 "audio": sorted(f for f in files if f.lower().endswith(".mp3")),
             })

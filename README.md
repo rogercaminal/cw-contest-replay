@@ -24,9 +24,12 @@ Requisit: Docker Desktop engegat (Intel o Apple Silicon).
 6. Tria el fragment:
    - Cerca un indicatiu o ID de QSO i prem **Inici** / **Final**.
    - Escriu els IDs directament, o prem sobre la gràfica de rate.
-   - Si prefereixes, demana la millor finestra de 5, 10, 15 o 30 minuts.
+   - Si prefereixes, demana la millor finestra d'1, 5, 10, 15, 30 o 60 minuts.
    - Ajusta els marges abans/després dels QSOs. La durada exacta pot
-     diferir de la finestra suggerida.
+     diferir de la finestra suggerida. La selecció automàtica reserva espai
+     per als marges dins del límit de 60 minuts.
+   - El resum mostra el rate mitjà en QSO/h del fragment seleccionat,
+     inclosos els marges i amb el filtre «Només vàlids» aplicat.
 7. Selecciona **Technical Stereo** o **Classic**. Comprova la cobertura,
    crea una mostra de 30 segons, o previsualitza
    tot el fragment. Si et convenç, exporta a 1080p.
