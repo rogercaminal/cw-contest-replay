@@ -1,0 +1,8 @@
+contests
+output
+tests
+scripts
+__pycache__
+**/__pycache__
+.git
+.venv

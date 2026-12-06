@@ -1,0 +1,9 @@
+services:
+  replay:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./contests:/contests:ro
+      - ./output:/output
+    init: true

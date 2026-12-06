@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cw-contest-replay"
+version = "0.4.1"
+description = "Synchronized stereo video replay for DXLog CW contests"
+requires-python = ">=3.12"
+dependencies = ["numpy==2.2.6", "Pillow==11.3.0"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.11,<1"]
+
+[tool.setuptools.packages.find]
+include = ["cw_replay*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = ["contests", "output"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "D"]
+ignore = ["D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]

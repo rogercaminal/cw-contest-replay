@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+contests/*
+!contests/.gitkeep
+output/*
+!output/.gitkeep
