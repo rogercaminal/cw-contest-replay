@@ -27,7 +27,7 @@ async function api(path, payload) {
     : {};
   const response = await fetch(path, options);
   const result = await response.json();
-  if (!response.ok || result.error) throw new Error(result.error || "Error HTTP " + response.status);
+  if (!response.ok || result.error) throw new Error(result.error || "HTTP error " + response.status);
   return result;
 }
 
@@ -59,12 +59,12 @@ function clearContest(message) {
   state.source = null;
   enableActions(false);
   $("rows").replaceChildren();
-  $("recordings").textContent = "Carrega un concurs.";
+  $("recordings").textContent = "Load a contest.";
   $("summary").innerHTML =
-    '<div class="metric"><small>QSO totals</small><b>—</b></div>' +
+    '<div class="metric"><small>Total QSOs</small><b>—</b></div>' +
     '<div class="metric"><small>R1</small><b class="r1">—</b></div>' +
     '<div class="metric"><small>R2</small><b class="r2">—</b></div>';
-  $("clip").textContent = "Carrega el concurs per actualitzar la selecció.";
+  $("clip").textContent = "Load the contest to update the selection.";
   $("coverage").textContent = "";
   $("loadmsg").className = "muted";
   $("loadmsg").textContent = message;
@@ -100,7 +100,7 @@ async function scanFiles() {
     $("log").replaceChildren();
     for (const file of files.logs) $("log").add(new Option(file, file));
     chooseRecordingFiles();
-    clearContest(files.logs.length ? "Prem Carrega concurs." : "Copia els fitxers a contests/.");
+    clearContest(files.logs.length ? "Click Load contest." : "Copy the files to contests/.");
   } catch (error) {
     $("loadmsg").textContent = error.message;
     $("loadmsg").className = "err";
@@ -125,7 +125,7 @@ async function loadContest() {
   if (state.busy) return;
   setBusy(true);
   enableActions(false);
-  $("loadmsg").textContent = "Llegint DXN i metadades MP3…";
+  $("loadmsg").textContent = "Reading DXN and MP3 metadata…";
   try {
     state.source = sourceSelection();
     const result = await api("/api/inspect", state.source);
@@ -133,7 +133,7 @@ async function loadContest() {
     const qsos = state.contest.qsos;
     const r1 = qsos.filter((qso) => qso.radio === "R1").length;
     $("summary").innerHTML =
-      '<div class="metric"><small>QSO registrats</small><b>' + qsos.length + '</b></div>' +
+      '<div class="metric"><small>Total QSOs</small><b>' + qsos.length + '</b></div>' +
       '<div class="metric"><small>R1</small><b class="r1">' + r1 + '</b></div>' +
       '<div class="metric"><small>R2</small><b class="r2">' + (qsos.length - r1) + '</b></div>';
     $("title").value = (state.contest.call + " / " + state.contest.name.toUpperCase()).slice(0, 65);
@@ -145,7 +145,7 @@ async function loadContest() {
     displayRecordings(result.recordings);
     $("loadmsg").textContent = result.errors.length
       ? result.errors.join("\n")
-      : (result.recordings.length ? "Concurs carregat correctament." : "Cap MP3 vàlid.");
+      : (result.recordings.length ? "Contest loaded." : "No valid MP3 recordings.");
     $("loadmsg").className = result.errors.length || !result.recordings.length ? "err" : "good";
     $("first").value = qsos[0].id;
     $("last").value = qsos[Math.min(49, qsos.length - 1)].id;
@@ -211,7 +211,7 @@ function drawTable() {
   state.page = Math.max(0, Math.min(state.page, maxPage));
   const start = state.page * PAGE_SIZE;
   const end = Math.min(contacts.length, start + PAGE_SIZE);
-  $("pageinfo").textContent = contacts.length ? (start + 1) + "–" + end + " de " + contacts.length : "Cap resultat";
+  $("pageinfo").textContent = contacts.length ? (start + 1) + "–" + end + " of " + contacts.length : "No results";
   $("prev").disabled = state.page === 0;
   $("next").disabled = state.page === maxPage;
   $("rows").innerHTML = contacts.slice(start, end).map((qso) => {
@@ -221,7 +221,7 @@ function drawTable() {
       formatUtc(qso.t) + '</td><td>' + escapeHtml(qso.call) + mark +
       '</td><td>' + escapeHtml(qso.band) + 'm</td><td class="' + qso.radio.toLowerCase() +
       '">' + qso.radio + '</td><td><button data-first="' + qso.id +
-      '">Inici</button> <button data-last="' + qso.id + '">Final</button></td></tr>';
+      '">Start</button> <button data-last="' + qso.id + '">End</button></td></tr>';
   }).join("");
 }
 
@@ -229,14 +229,14 @@ function drawClipSummary() {
   const [first, last] = selectedContacts();
   const config = settings();
   if (!first || !last || first.t > last.t || config.before < 0 || config.after < 0) {
-    $("clip").textContent = "Selecció incorrecta.";
+    $("clip").textContent = "Invalid selection.";
     return;
   }
   const start = first.t - config.before;
   const end = last.t + config.after;
   const duration = end - start;
   if (duration < .1 || duration > MAX_CLIP_SECONDS) {
-    $("clip").textContent = "Durada admesa: de 0,1 s a 60 min.";
+    $("clip").textContent = "Clip duration must be between 0.1 seconds and 60 minutes.";
     return;
   }
   const count = state.contest.qsos.filter((qso) =>
@@ -354,11 +354,11 @@ function refreshSelection() {
 
 async function checkCoverage() {
   try {
-    $("coverage").textContent = "Comprovant…";
+    $("coverage").textContent = "Checking coverage…";
     const plan = await api("/api/plan", settings());
     $("coverage").textContent = plan.segments.map((segment) =>
-      (segment.file || "BUIT") + " · " + formatUtc(segment.start) + " → " +
-      formatUtc(segment.end) + (segment.file ? " · posició " + segment.pos.toFixed(3) + " s" : "")
+      (segment.file || "GAP") + " · " + formatUtc(segment.start) + " → " +
+      formatUtc(segment.end) + (segment.file ? " · position " + segment.pos.toFixed(3) + " s" : "")
     ).join("\n");
     $("coverage").className = plan.segments.some((s) => !s.file && s.end - s.start > .25) ? "err" : "good";
   } catch (error) {
@@ -373,7 +373,7 @@ async function render(preview, sample) {
   enableActions(false);
   $("job").hidden = false;
   $("progress").value = 0;
-  $("status").textContent = "Preparant…";
+  $("status").textContent = "Preparing…";
   try {
     const result = await api("/api/render", { ...settings(), preview, sample });
     while (true) {
@@ -390,7 +390,7 @@ async function render(preview, sample) {
         $("download").href = url;
         $("download").download = job.file;
         $("download").hidden = false;
-        $("status").textContent = "Vídeo llest: " + job.file;
+        $("status").textContent = "Video ready: " + job.file;
         break;
       }
     }
@@ -406,9 +406,9 @@ $("scan").addEventListener("click", scanFiles);
 $("load").addEventListener("click", loadContest);
 $("log").addEventListener("change", () => {
   chooseRecordingFiles();
-  clearContest("Selecció modificada. Prem Carrega concurs.");
+  clearContest("File selection changed. Click Load contest.");
 });
-$("audio").addEventListener("change", () => clearContest("Selecció modificada. Prem Carrega concurs."));
+$("audio").addEventListener("change", () => clearContest("File selection changed. Click Load contest."));
 $("best").addEventListener("click", selectBest);
 $("timeline").addEventListener("click", selectFromTimeline);
 $("check").addEventListener("click", checkCoverage);

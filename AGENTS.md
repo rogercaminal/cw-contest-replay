@@ -14,9 +14,10 @@ The video should be easy to follow with headphones, including on YouTube.
   patches, dependencies, wrappers and abstractions.
 - Use Python 3.12+, type annotations and NumPy-style docstrings for functions
   and methods. Document units, assumptions, return values and relevant errors.
-- Keep source code, identifiers, docstrings and commit messages in English.
-  Communicate with the user in Catalan; preserve the existing Catalan web UI
-  and English video labels unless explicitly asked to change them.
+- Use English for project communication, documentation, source code,
+  identifiers, docstrings, commit messages, web UI and video labels.
+  Keep error messages and progress updates in English, including those
+  returned by the HTTP API.
 - Keep the Python core independent of the local web server. The frontend uses
   plain HTML, CSS and JavaScript; do not introduce a framework without a need.
 - Preserve existing behavior unless a requested change requires otherwise.

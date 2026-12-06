@@ -96,7 +96,7 @@ def load_contest(path: Path) -> Contest:
     contacts = []
     for row in rows:
         if row["stn"] not in ("R1", "R2"):
-            raise ValueError(f'QSO {row["idqso"]}: ràdio desconeguda {row["stn"]!r}')
+            raise ValueError(f'QSO {row["idqso"]}: unknown radio {row["stn"]!r}')
         exchange = (row["rcvd"] or "").split()
         qso = QSO(
             id=row["idqso"],
@@ -115,7 +115,7 @@ def load_contest(path: Path) -> Contest:
         contacts.append((qso, (row["mult1"], row["mult2"])))
 
     if not contacts:
-        raise ValueError("El DXN no conté cap QSO")
+        raise ValueError("The DXN contains no QSOs")
     contacts.sort(key=lambda item: (item[0].t, item[0].id))
     name = headers.get("CONTESTNAME") or headers.get("CONTEST") or path.stem
     call = headers.get("CALLSIGN") or headers.get("CALL") or path.stem.split("_")[0]

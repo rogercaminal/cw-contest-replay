@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ca">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,63 +12,63 @@
   <header>
     <div>
       <h1>CW Contest Replay <span class="r1">/</span> 2BSIQ</h1>
-      <p class="muted">Del log al vídeo · R1 esquerra · R2 dreta</p>
+      <p class="muted">From log to video · R1 left · R2 right</p>
     </div>
     <span id="version" class="badge">LOCAL</span>
   </header>
   <div class="layout">
     <aside>
       <section class="card">
-        <h2>01 · Concurs</h2>
-        <label for="log">Fitxer DXLog (.dxn)</label>
+        <h2>01 · Contest</h2>
+        <label for="log">DXLog file (.dxn)</label>
         <select id="log"></select>
-        <label for="audio">Gravacions MP3</label>
-        <div id="audio" class="checks" role="group" aria-label="Gravacions MP3"></div>
-        <p class="muted">Selecciona només les gravacions del concurs. Desmarca les proves.</p>
+        <label for="audio">MP3 recordings</label>
+        <div id="audio" class="checks" role="group" aria-label="MP3 recordings"></div>
+        <p class="muted">Select the contest recordings and deselect any test recordings.</p>
         <div class="row">
-          <button id="scan">Actualitza fitxers</button>
-          <button class="primary" id="load">Carrega concurs</button>
+          <button id="scan">Refresh files</button>
+          <button class="primary" id="load">Load contest</button>
         </div>
         <p id="loadmsg" aria-live="polite"></p>
       </section>
       <section class="card">
-        <h2>02 · Sincronització</h2>
-        <p class="muted">Automàtica per UTC. Només ajusta els controls si cal.</p>
-        <div id="recordings" class="muted">Carrega el concurs per veure els timestamps.</div>
+        <h2>02 · Synchronization</h2>
+        <p class="muted">Synchronization uses UTC automatically. Adjust these controls if needed.</p>
+        <div id="recordings" class="muted">Load the contest to see recording timestamps.</div>
         <details>
-          <summary>Correcció avançada d'àudio</summary>
-          <label for="offset">Offset global (segons)</label>
+          <summary>Advanced audio correction</summary>
+          <label for="offset">Global offset (seconds)</label>
           <div class="row">
-            <button data-nudge="-0.5">−0,5</button>
+            <button data-nudge="-0.5">−0.5</button>
             <div class="grow"><input id="offset" type="number" step=".1" value="0"></div>
-            <button data-nudge="0.5">+0,5</button>
+            <button data-nudge="0.5">+0.5</button>
           </div>
-          <small>Positiu = llegeix més endavant dins l'MP3.</small>
-          <label for="drift">Deriva (segons/hora, per fitxer)</label>
+          <small>A positive offset reads from a later position in the MP3.</small>
+          <label for="drift">Drift (seconds per hour, per file)</label>
           <input id="drift" type="number" min="-100" max="100" step=".05" value="0">
-          <label><input id="swap" type="checkbox"> Intercanvia canals d'entrada</label>
-          <label><input id="gaps" type="checkbox"> Permet buits amb silenci</label>
-          <p class="muted">Un buit superior a 0,25 s impedeix l'exportació per defecte.</p>
+          <label><input id="swap" type="checkbox"> Swap input channels</label>
+          <label><input id="gaps" type="checkbox"> Fill audio gaps with silence</label>
+          <p class="muted">By default, gaps longer than 0.25 s prevent export.</p>
         </details>
       </section>
     </aside>
     <div>
       <section class="card">
-        <h2>03 · Selecciona el fragment</h2>
+        <h2>03 · Select a clip</h2>
         <div id="summary" class="stats">
-          <div class="metric"><small>QSO totals</small><b>—</b></div>
+          <div class="metric"><small>Total QSOs</small><b>—</b></div>
           <div class="metric"><small>R1</small><b class="r1">—</b></div>
           <div class="metric"><small>R2</small><b class="r2">—</b></div>
         </div>
-        <h3 class="section-title">Rate del concurs · blocs de 10 min</h3>
+        <h3 class="section-title">Contest QSO rate · 10-minute blocks</h3>
         <canvas id="timeline" width="1000" height="180"
-          aria-label="Gràfic del rate. Fes clic per seleccionar un interval.">
+          aria-label="QSO rate chart. Click to select an interval.">
         </canvas>
         <div class="row legend">
           <span>● Total</span><span class="r1">● R1</span><span class="r2">● R2</span>
-          <span class="muted">Fes clic al gràfic per explorar aquell instant del concurs.</span>
+          <span class="muted">Click the chart to explore that point in the contest.</span>
         </div>
-        <label for="duration">Durada de la selecció automàtica</label>
+        <label for="duration">Automatic selection duration</label>
         <div class="row">
           <div class="grow">
             <select id="duration">
@@ -80,77 +80,77 @@
               <option value="60">60 min</option>
             </select>
           </div>
-          <button id="best" disabled>Millor interval · rate</button>
+          <button id="best" disabled>Find highest-rate interval</button>
         </div>
         <div class="two">
           <div>
-            <label for="first">QSO inicial · ID</label>
+            <label for="first">First QSO ID</label>
             <input id="first" type="number" min="1">
           </div>
           <div>
-            <label for="last">QSO final · ID</label>
+            <label for="last">Last QSO ID</label>
             <input id="last" type="number" min="1">
           </div>
           <div>
-            <label for="before">Marge abans (s)</label>
+            <label for="before">Lead-in (s)</label>
             <input id="before" type="number" min="0" value="8" step=".1">
           </div>
           <div>
-            <label for="after">Marge després (s)</label>
+            <label for="after">Lead-out (s)</label>
             <input id="after" type="number" min="0" value="3" step=".1">
           </div>
         </div>
-        <p id="clip" class="muted">Selecciona dos QSO.</p>
-        <button id="check" disabled>Comprova cobertura d'àudio</button>
+        <p id="clip" class="muted">Select two QSOs.</p>
+        <button id="check" disabled>Check audio coverage</button>
         <p id="coverage" aria-live="polite"></p>
-        <label for="search">Cerca per indicatiu, ID, banda, ràdio o hora UTC</label>
-        <input id="search" placeholder="Ex. I4IKW, 188, R2, 00:35">
+        <label for="search">Search by callsign, ID, band, radio, or UTC time</label>
+        <input id="search" placeholder="e.g. I4IKW, 188, R2, 00:35">
         <div class="row between pager">
           <small id="pageinfo"></small>
           <div class="row">
-            <button id="prev">Anterior</button><button id="next">Següent</button>
+            <button id="prev">Previous</button><button id="next">Next</button>
           </div>
         </div>
         <div class="tablewrap">
           <table>
             <thead>
-              <tr><th>ID</th><th>UTC</th><th>Call</th><th>Band</th><th>Ràdio</th><th>Selecciona</th></tr>
+              <tr><th>ID</th><th>UTC</th><th>Call</th><th>Band</th><th>Radio</th><th>Select</th></tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
       </section>
       <section class="card">
-        <h2>04 · Replay i exportació</h2>
-        <label for="style">Disseny del vídeo</label>
+        <h2>04 · Replay and export</h2>
+        <label for="style">Video layout</label>
         <select id="style">
-          <option value="technical">Technical Stereo · RX/TX estimat</option>
+          <option value="technical">Technical Stereo · Estimated RX/TX</option>
           <option value="classic">Classic · v0.3.1</option>
         </select>
-        <label for="rx-fallback">RX/TX en cas de dubte (Technical Stereo)</label>
+        <label for="rx-fallback">Uncertain RX/TX states (Technical Stereo)</label>
         <select id="rx-fallback">
-          <option value="unknown">Mostra estat desconegut (actual)</option>
-          <option value="both">Assumeix RX1 + RX2</option>
+          <option value="unknown">Show unknown state (default)</option>
+          <option value="both">Assume RX1 + RX2</option>
         </select>
-        <label for="title">Títol al vídeo (opcional)</label>
+        <label for="title">Video title (optional)</label>
         <input id="title" maxlength="65" placeholder="EF6T / CQ WW DX CW 2026">
-        <label><input id="valid" type="checkbox"> Rate només de QSO vàlids</label>
+        <label><input id="valid" type="checkbox"> Valid QSOs only</label>
         <div class="row actions">
-          <button id="sample" disabled>Previsualitza 30 s</button>
-          <button id="preview" disabled>Previsualitza tot</button>
-          <button class="primary" id="export" disabled>Exporta MP4 · 1080p</button>
+          <button id="sample" disabled>Preview 30 s</button>
+          <button id="preview" disabled>Preview full clip</button>
+          <button class="primary" id="export" disabled>Export MP4 · 1080p</button>
         </div>
         <div id="job" hidden>
           <progress id="progress" max="1" value="0"></progress>
           <p id="status" aria-live="polite"></p>
         </div>
         <div id="placeholder" class="empty">
-          El vídeo apareixerà aquí. Fes servir auriculars per comprovar la sincronització.
+          The video will appear here. Use headphones to check synchronization.
         </div>
         <video id="video" controls playsinline hidden></video>
-        <p><a id="download" hidden download>Descarrega el vídeo</a></p>
-        <p class="muted">Previsualització: 960 × 540, 15 FPS. Exportació: 1920 × 1080,
-          30 FPS, H.264 + AAC estèreo. Freqüència = últim QSO, no CAT en directe.</p>
+        <p><a id="download" hidden download>Download video</a></p>
+        <p class="muted">Preview at 960 × 540 and 15 FPS. Export at 1920 × 1080 and
+          30 FPS with H.264 and stereo AAC. The frequency comes from the last logged QSO.</p>
       </section>
     </div>
   </div>

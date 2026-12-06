@@ -94,12 +94,12 @@ def render_video(
     audio are joined solely on their UTC timeline. Output is written to
     a temporary MP4 and renamed only on successful completion.
     """
-    progress(0.02, "Extraient l'àudio estèreo")
+    progress(0.02, "Extracting stereo audio")
     segments = plan_audio(recordings, clip, correction)
     audio = extract_audio(segments, clip, allow_gaps, swap_channels)
 
     width, fps = (960, 15) if preview else (1920, 30)
-    progress(0.10, "Calculant espectrogrames")
+    progress(0.10, "Computing spectrograms")
     if style == "technical":
         dashboard = TechnicalStereo(
             contest, audio, clip, width, valid_only, title, assume_rx=assume_rx
@@ -107,7 +107,7 @@ def render_video(
     elif style == "classic":
         dashboard = Dashboard(contest, audio, clip, width, valid_only, title)
     else:
-        raise ValueError("Estil de vídeo desconegut")
+        raise ValueError("Unknown video layout")
 
     wav_path = output.with_suffix(".wav")
     temp_path = output.with_suffix(".partial.mp4")
@@ -133,17 +133,17 @@ def render_video(
         process = subprocess.Popen(command, stdin=subprocess.PIPE)
         try:
             if process.stdin is None:
-                raise RuntimeError("No s'ha pogut obrir FFmpeg")
+                raise RuntimeError("Could not open FFmpeg input")
             for index in range(frames):
                 process.stdin.write(dashboard.frame(index / fps).tobytes())
                 if index % fps == 0:
                     progress(
                         0.12 + 0.85 * index / frames,
-                        f"Renderitzant {index / fps:.0f} / {duration:.0f} s",
+                        f"Rendering {index / fps:.0f} / {duration:.0f} s",
                     )
             process.stdin.close()
             if process.wait():
-                raise RuntimeError("FFmpeg ha fallat")
+                raise RuntimeError("FFmpeg failed")
         finally:
             if process.poll() is None:
                 process.kill()
@@ -151,7 +151,7 @@ def render_video(
             if process.stdin is not None and not process.stdin.closed:
                 process.stdin.close()
         temp_path.replace(output)
-        progress(1.0, "Vídeo preparat")
+        progress(1.0, "Video ready")
     finally:
         wav_path.unlink(missing_ok=True)
         temp_path.unlink(missing_ok=True)

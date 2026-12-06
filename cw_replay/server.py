@@ -46,9 +46,9 @@ def source_path(relative: str, extension: str) -> Path:
     """
     path = (ROOT / relative).resolve()
     if not path.is_relative_to(ROOT) or not path.is_file():
-        raise ValueError("Fitxer no disponible dins contests")
+        raise ValueError("File unavailable in contests/")
     if path.suffix.lower() != extension:
-        raise ValueError(f"El fitxer ha de ser {extension}")
+        raise ValueError(f"The file must have the {extension} extension")
     return path
 
 
@@ -254,7 +254,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path.startswith("/api/job/"):
             with JOB_LOCK:
                 job = JOBS.get(path.rsplit("/", 1)[-1], {}).copy()
-            self.send_json(job or {"status": "error", "message": "Tasca desconeguda"})
+            self.send_json(job or {"status": "error", "message": "Unknown job"})
         elif path.startswith("/video/"):
             self.send_video(unquote(path[len("/video/"):]))
         else:
@@ -267,10 +267,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
-                raise ValueError("Cal JSON")
+                raise ValueError("Expected a JSON request")
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= 100000:
-                raise ValueError("Petició incorrecta")
+                raise ValueError("Invalid request")
             data = json.loads(self.rfile.read(size))
             if self.path == "/api/best":
                 contest = load_contest(source_path(data["log"], ".dxn"))
@@ -294,7 +294,7 @@ class Handler(BaseHTTPRequestHandler):
                 float(data["before"]), float(data["after"]),
             )
             if not recordings:
-                raise ValueError("No hi ha cap gravació vàlida")
+                raise ValueError("No valid recordings")
             if data.get("preview") and data.get("sample"):
                 clip = Clip(clip.start, min(clip.end, clip.start + 30))
             correction = Correction(float(data["offset"]), float(data["drift"]))
@@ -316,9 +316,9 @@ class Handler(BaseHTTPRequestHandler):
             validate_coverage(segments, bool(data["gaps"]))
             with JOB_LOCK:
                 if any(job["status"] == "running" for job in JOBS.values()):
-                    raise ValueError("Ja hi ha una exportació en curs")
+                    raise ValueError("An export is already in progress")
                 job_id = uuid.uuid4().hex
-                JOBS[job_id] = {"status": "running", "progress": 0, "message": "Preparant"}
+                JOBS[job_id] = {"status": "running", "progress": 0, "message": "Preparing"}
             threading.Thread(
                 target=run_job,
                 args=(job_id, contest, recordings, clip, data),

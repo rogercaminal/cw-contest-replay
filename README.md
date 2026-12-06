@@ -1,104 +1,104 @@
-# CW Contest Replay — MVP 0.4.1
+# CW Contest Replay — v0.4.1
 
-Genera vídeos 2BSIQ sincronitzats amb DXLog. L'àudio RX original és estèreo;
-en recepció separada, R1 és el canal esquerre i R2 el dret. No se simula el CW
-propi. Els indicatius entren al log en l'instant del registre del QSO.
+Generate synchronized 2BSIQ replay videos from a DXLog contest database and
+the original stereo RX recordings. During separate reception, R1 is on the
+left and R2 is on the right. The replay preserves the original audio and adds
+each callsign to the on-screen log at its recorded QSO timestamp.
 
-## 1. Arrencar al Mac amb Docker
+## 1. Run on a Mac with Docker
 
-Requisit: Docker Desktop engegat (Intel o Apple Silicon).
+Start Docker Desktop on your Mac (Intel or Apple Silicon).
 
-1. Descomprimeix el ZIP.
-2. Copia el **DXN del PC principal** i els MP3 de DXLog a `contests/`.
-   Pots fer una subcarpeta per concurs. No necessites el Cabrillo, CSV ni
-   el DXN de la support station.
-3. Obre Terminal dins la carpeta descomprimida:
+1. Extract the ZIP archive.
+2. Copy the **DXN from the main contest computer** and the DXLog MP3 recordings
+   into `contests/`. You can create a subfolder per contest. The main DXN
+   contains the required log data, so you can leave Cabrillo, CSV and the
+   support station's DXN out.
+3. Open Terminal in the extracted folder and run:
 
    ```sh
    docker compose up --build
    ```
 
-4. Obre [http://localhost:8501](http://localhost:8501).
-5. Selecciona el DXN i els MP3 correctes i prem **Carrega concurs**.
-   Per a EF6T CQ WW CW 2026, desmarca el 0001 de prova (si l'has copiat).
-6. Tria el fragment:
-   - Cerca un indicatiu o ID de QSO i prem **Inici** / **Final**.
-   - Escriu els IDs directament, o prem sobre la gràfica de rate.
-   - Si prefereixes, demana la millor finestra d'1, 5, 10, 15, 30 o 60 minuts.
-   - Ajusta els marges abans/després dels QSOs. La durada exacta pot
-     diferir de la finestra suggerida. La selecció automàtica reserva espai
-     per als marges dins del límit de 60 minuts.
-   - El resum mostra el rate mitjà en QSO/h del fragment seleccionat,
-     inclosos els marges i amb el filtre «Només vàlids» aplicat.
-7. Selecciona **Technical Stereo** o **Classic**. Comprova la cobertura,
-   crea una mostra de 30 segons, o previsualitza
-   tot el fragment. Si et convenç, exporta a 1080p.
-8. El MP4 apareix a `output/` i també es pot reproduir/descarregar des
-   de la interfície. No cal pujar la gravació a Internet.
+4. Open [http://localhost:8501](http://localhost:8501).
+5. Select the DXN and the MP3 recordings, then click **Load contest**. For
+   EF6T CQ WW CW 2026, deselect the 0001 test recording if you copied it.
+6. Select a clip.
+   - Search for a callsign or QSO ID and click **Start** or **End**.
+   - Enter the QSO IDs directly or click the QSO rate chart.
+   - To find the highest-rate window, choose 1, 5, 10, 15, 30 or 60 minutes
+     and click **Find highest-rate interval**.
+   - Adjust the lead-in and lead-out around the selected QSOs. The clip
+     duration can differ from the suggested window. Automatic selection
+     leaves room for these margins within the 60-minute export limit.
+   - The summary shows the average QSO/h for the selected clip, including
+     the lead-in and lead-out. It respects **Valid QSOs only**.
+7. Select **Technical Stereo** or **Classic**. Use **Check audio coverage**,
+   then preview 30 seconds or the full clip before exporting at 1080p.
+8. The app saves the MP4 in `output/`. You can play or download it from the
+   interface. The recordings stay on your machine.
 
-Per aturar el servidor, Ctrl+C. Per reiniciar-lo: `docker compose up`.
-El primer build necessita Internet per obtenir la imatge i dependències.
+Press Ctrl+C to stop the server. Run `docker compose up` to restart it.
+The first build needs an internet connection to download the image and
+dependencies.
 
-## 2. Sincronització
+## 2. Synchronization
 
-La font d'autoritat és **UTC**, no el número de QSO:
+The replay uses absolute UTC timestamps to align the log and recordings.
 
-- El DXN original (SQLite) aporta els timestamps amb fraccions de segon,
-  les freqüències, el radio ID i les dades del QSO.
-- L'ID3 comment del MP3 aporta l'instant d'inici de cada gravació,
-  desat per DXLog com un valor binari .NET DateTime.
-- S'ordenen els MP3 per timestamp real, no pel nom; cada tram d'àudio
-  es busca independentment. Si hi ha buits, no s'avança el log.
-- Les gravacions s'han de fer amb rellotges correctament sincronitzats.
-  En el cas EF6T, offset i deriva zero coincideixen amb la prova manual.
-  No cal recalibrar cada concurs si totes dues màquines tenen UTC correcte.
-- Si detectes un desfasament constant, pots ajustar manualment l'offset:
-  positiu vol dir que es llegeix una posició més avançada del MP3.
-  La deriva, expressada en segons/hora, és opcional i es calcula respecte
-  de l'inici de cada fitxer. Valors positius consumeixen més àudio per segon.
-- Es conserva la separació de canals. Si una altra gravació és a l'inrevés,
-  activa l'opció d'intercanviar-los.
-- Els buits de més de 0,25 s bloquegen l'exportació per defecte. Pots
-  autoritzar silenci explícitament. Els petits buits també conserven el
-  temps original.
-- No hi ha reconeixement automàtic de CW ni ajustos basats en indicatius.
+- The original SQLite DXN supplies sub-second timestamps, frequencies, radio
+  IDs and QSO data.
+- The MP3 ID3 comment gives the recording start time as a binary .NET
+  DateTime written by DXLog.
+- The app sorts MP3s by their recorded start times and locates each audio
+  segment independently. Gaps preserve the timing of subsequent QSOs.
+- The recording computers should have synchronized clocks. In the EF6T
+  sample, zero offset and zero drift matched manual verification. Zero is
+  the default for both corrections.
+- Use the offset control if you find a constant timing difference. A positive
+  offset reads from a later position in the MP3. The optional drift is
+  measured in seconds per hour relative to each file's start. Positive drift
+  consumes more audio per second.
+- The app preserves stereo separation. Enable **Swap input channels** if a
+  recording uses the opposite channel order.
+- Gaps longer than 0.25 seconds block export by default. Enable **Fill audio
+  gaps with silence** to allow them. Short gaps also preserve the original
+  timeline.
+- Alignment uses timestamps alone. The app takes callsigns from the DXN
+  and preserves the original RX audio without synthesizing the operator's CW.
 
-## 3. Llegir el vídeo
+## 3. Read the replay
 
-- **NEXT QSO**: següent indicatiu del DXN per a cada ràdio; es mostra
-  des del QSO anterior fins al seu registre. Si no n’hi ha més, apareix —.
-  És una anticipació del log, no una detecció de CW en temps real.
-  No altera el rate ni l’historial.
+- **NEXT QSO** shows the next logged callsign for each radio until that QSO
+  enters the log. It shows a dash when the radio has no remaining contacts.
+  This preview uses the DXN and leaves the rate and history unchanged.
+- R1 is blue and R2 is orange. In Technical Stereo, the spectrograms show the
+  headphone channels alongside the estimated routing at the current time.
+- **RX1/RX2** lights are green and show estimated active reception.
+  **TX1/TX2** lights are red and show the probable transmitting radio. While
+  one radio is transmitting, both ears are assumed to hear the other radio.
+- The routing estimator compares channels in 20 ms blocks and looks for a
+  brief channel mute at the end of duplicated audio. RX/TX activity is
+  inferred from headphone audio without PTT telemetry. `TX ? · MONO RX` means the channels
+  contain duplicated audio and the transmitter is unknown. `ROUTE UNKNOWN`
+  means the available evidence is insufficient. Clip boundaries, silence and
+  other SO2R configurations can produce ambiguous states. The lights affect
+  presentation only.
+- **Uncertain RX/TX states** defaults to **Show unknown state (default)**.
+  Selecting **Assume RX1 + RX2** lights both RX indicators, leaves TX off and
+  displays `RX1 + RX2 ASSUMED` for ambiguous states, including mono audio
+  with an unidentified transmitter. Identified TX states are preserved.
+- The rolling rates use logged contacts over 1, 10 and 60 minutes, including
+  log history before the clip. Each radio has its own 10-minute rate.
+- `+` indicates a new CQ WW multiplier on the band (zone or country).
+  `×` marks an excluded, duplicate or invalid QSO.
+- **Valid QSOs only** excludes those marked contacts from rates and counts.
+  The log still shows them.
 
-- R1 blau, R2 taronja. Al Technical Stereo, els espectrogrames són els
-  canals dels auriculars, amb la ruta estimada a l'instant actual.
-- **RX1/RX2** (verd): ràdio o ràdios amb recepció activa estimada.
-  **TX1/TX2** (vermell): probable ràdio transmissora; quan una transmet,
-  se suposa que les dues orelles escolten l'altra.
-- La detecció compara els canals en blocs de 20 ms i busca una breu
-  supressió de canal quan acaba un interval d'àudio duplicat. No és
-  telemetria PTT ni detecció dels punts i ratlles del CW propi.
-  `TX ? · MONO RX` significa àudio duplicat amb transmissor no identificable;
-  `ROUTE UNKNOWN` significa que no hi ha prou evidència. El principi o
-  final d'un clip, el silenci o altres configuracions SO2R poden ser ambigus.
-  Els llums no modifiquen ni l'àudio, ni el log, ni el rate.
-- A la UI, **RX/TX en cas de dubte** permet triar entre l'estat
-  desconegut (per defecte) i «Assumeix RX1 + RX2». En aquest últim
-  cas s'encenen els dos RX, es manté TX apagat i s'indica
-  `RX1 + RX2 ASSUMED`. Només canvia la presentació dels estats dubtosos,
-  incloent els blocs d'àudio mono sense transmissor identificable.
-- Rate QSO/h: finestres mòbils d'1, 10 i 60 minuts, amb el log complet
-  anterior al fragment. El recompte és el dels contactes registrats,
-  no una predicció.
-- `+` indica un nou multiplicador CQ WW a la banda (zona o país).
-  `×` marca QSO exclòs, duplicat o invàlid.
-- L'opció «Només vàlids» exclou aquestes entrades de les estadístiques,
-  però no les amaga del log.
+## 4. Python API
 
-## 4. API Python
-
-Els mòduls són independents del servidor web. Totes les funcions operatives
-tenen docstrings NumPy-style en anglès. Exemple des de l'arrel del projecte:
+The Python modules run independently of the web server and use NumPy-style
+docstrings. Run this example from the project root:
 
 ```python
 from pathlib import Path
@@ -113,32 +113,39 @@ contest = load_contest(directory / "EF6T_CQWWCW_2026.dxn")
 recordings = [
     probe_recording(path)
     for path in sorted(directory.glob("*.mp3"))
-    if not path.name.endswith("_0001.mp3")  # Només si és una prova.
+    if not path.name.endswith("_0001.mp3")  # Exclude it only if it is a test recording.
 ]
 
 clip = select_clip(contest.qsos, first=10, last=50, before=8, after=3)
-render_video(contest, recordings, clip, Path("output/fragment.mp4"),
-             preview=True, style="technical", assume_rx=False)
+render_video(
+    contest,
+    recordings,
+    clip,
+    Path("output/fragment.mp4"),
+    preview=True,
+    style="technical",
+    assume_rx=False,
+)
 ```
 
-| Mòdul | Responsabilitat |
+| Module | Responsibility |
 |---|---|
-| `models.py` | Dataclasses immutables: QSO, Contest, Recording, Clip… |
-| `dxlog.py` | Lectura de SQLite i temps UTC, sense modificar l'original |
-| `audio.py` | Metadades, cobertura, extracció estèreo, espectrogrames |
-| `statistics.py` | Selecció de QSOs, finestres de rate i historial |
-| `dashboard.py` | Disseny clàssic i primitives de dibuix |
-| `technical.py` | Disseny Technical Stereo i indicadors RX/TX |
-| `routing.py` | Estimació de la ruta d’auriculars a partir de l’àudio |
-| `render.py` | Orquestració i codificació de l'MP4 amb FFmpeg |
-| `server.py` | Endpoints locals, seguiment d'exportacions |
-| `web/` | HTML, CSS i JS sense framework |
+| `models.py` | Immutable data models for QSOs, contests, recordings and clips |
+| `dxlog.py` | Read-only SQLite parsing and UTC timestamps |
+| `audio.py` | Metadata, coverage, stereo extraction and spectrograms |
+| `statistics.py` | QSO selection, rolling rates and history |
+| `dashboard.py` | Classic layout and drawing primitives |
+| `technical.py` | Technical Stereo layout and RX/TX indicators |
+| `routing.py` | Headphone routing estimation from audio |
+| `render.py` | Video rendering and MP4 encoding with FFmpeg |
+| `server.py` | Local HTTP endpoints and export jobs |
+| `web/` | Plain HTML, CSS and JavaScript |
 
-Per veure una docstring: `help(select_clip)`. Es pot instal·lar el nucli
-Python amb `pip install -e .`; la interfície requereix l'arrel del
-projecte i FFmpeg/FFprobe i les fonts DejaVu Sans (inclosos al Docker).
+Use `help(select_clip)` to read the function's docstring. Install the Python
+core with `pip install -e .`. The web interface uses the project root.
+The Docker image includes FFmpeg, FFprobe and DejaVu Sans fonts.
 
-## 5. Desenvolupament i proves
+## 5. Development and tests
 
 ```sh
 python -m pip install -e '.[dev]'
@@ -148,21 +155,20 @@ python -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-Per aplicar format i correccions automàtiques: `ruff check --fix .` i
-`ruff format .`. Les proves d'àudio necessiten FFmpeg al PATH.
+Use `ruff check --fix .` and `ruff format .` to apply automatic fixes and
+formatting. Audio tests require FFmpeg on the PATH. The Docker image contains
+runtime dependencies. Node is only needed for the JavaScript syntax check.
 
-El Docker no inclou dependències de desenvolupament. No cal Node per
-executar l'aplicació, només per verificar sintaxi JavaScript.
+## 6. Scope and limitations
 
-## 6. Abast i limitacions del MVP
-
-- Validat amb DXN de CQ WW CW 2026 amb radio IDs R1/R2 i un MP3 original.
-  Altres esquemes DXN o identificadors de ràdio poden requerir adaptació.
-- Els multiplicadors automàtics estan implementats només per CQ WW.
-- Un únic usuari i una exportació alhora; servidor local, no publicar a Internet.
-- Exportacions de fins a 60 minuts. La mostra és de fins a 30 segons.
-- La font d'àudio es processa a 8 kHz estèreo (la mostra real de DXLog
-  també era 8 kHz); l'MP4 final usa H.264 + AAC estèreo.
-- No incorpora els MP3 ni els logs privats de la prova.
-- Previsualització 960×540 a 15 FPS; exportació 1920×1080 a 30 FPS.
-  Cada exportació conserva el timeline, no accelera ni retalla silencis.
+- Validation used a CQ WW CW 2026 DXN with R1/R2 radio IDs and an original
+  MP3. Other DXN schemas or radio IDs may require changes.
+- Automatic multiplier tracking supports CQ WW.
+- The local server supports one user and one export at a time. Run it locally.
+- Exports can be up to 60 minutes, and samples can be up to 30 seconds.
+- Audio is processed as 8 kHz stereo, matching the original DXLog sample.
+  The MP4 uses H.264 video and stereo AAC audio.
+- The private contest logs and recordings used for validation stay outside
+  the repository.
+- Previews are 960 × 540 at 15 FPS. Exports are 1920 × 1080 at 30 FPS.
+  Both preserve the original timeline, including periods of silence.

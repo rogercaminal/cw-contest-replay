@@ -43,7 +43,7 @@ def decode_dxlog_timestamp(comment: str) -> float:
     """
     match = re.search(r"DXLog\.net\s*-\s*(-?\d+)", comment or "", re.IGNORECASE)
     if match is None:
-        raise ValueError("No s'ha trobat el timestamp ID3 de DXLog")
+        raise ValueError("DXLog timestamp not found in the ID3 tag")
     ticks = int(match.group(1)) & ((1 << 62) - 1)
     return (ticks - DOTNET_EPOCH_TICKS) / TICKS_PER_SECOND
 
@@ -78,12 +78,12 @@ def probe_recording(path: Path) -> Recording:
         None,
     )
     if audio is None or audio["channels"] != 2:
-        raise ValueError("L'àudio no és estèreo")
+        raise ValueError("Audio must be stereo")
     tags = {k.lower(): v for k, v in metadata["format"].get("tags", {}).items()}
     start = decode_dxlog_timestamp(tags.get("comment", ""))
     duration = float(audio.get("duration") or metadata["format"]["duration"])
     if not math.isfinite(duration) or duration <= 0:
-        raise ValueError("Durada incorrecta")
+        raise ValueError("Invalid recording duration")
     return Recording(path.resolve(), start, duration, int(audio["sample_rate"]))
 
 
@@ -120,12 +120,12 @@ def plan_audio(
     subsequent QSOs.
     """
     if not all(math.isfinite(v) for v in (correction.offset, correction.drift)):
-        raise ValueError("Correcció temporal no vàlida")
+        raise ValueError("Invalid time correction")
     if not math.isfinite(clip.duration) or clip.duration <= 0:
-        raise ValueError("Durada del fragment incorrecta")
+        raise ValueError("Invalid clip duration")
     scale = correction.scale
     if not 0.95 < scale < 1.05:
-        raise ValueError("Deriva fora de rang")
+        raise ValueError("Drift is out of range")
     segments = []
     cursor = clip.start
     for recording in sorted(recordings, key=lambda item: item.start):
@@ -168,7 +168,7 @@ def validate_coverage(segments: list[AudioSegment], allow_gaps: bool = False) ->
     for segment in segments:
         if segment.recording is None and segment.duration > GAP_TOLERANCE:
             raise ValueError(
-                f"Falta àudio: {format_utc(segment.start)} – {format_utc(segment.end)}"
+                f"Missing audio from {format_utc(segment.start)} – {format_utc(segment.end)}"
             )
 
 
@@ -188,7 +188,7 @@ def _decode_segment(segment: AudioSegment, samples: int) -> NDArray[np.float32]:
         Decoded float32 audio of shape (samples, 2) before drift correction.
     """
     if segment.recording is None:
-        raise ValueError("No es pot descodificar un segment sense gravació")
+        raise ValueError("Cannot decode an audio segment without a recording")
     command = [
         "ffmpeg", "-nostdin", "-v", "error",
         "-ss", f"{segment.position:.6f}", "-i", str(segment.recording.path),
@@ -242,7 +242,7 @@ def extract_audio(
         decoded = _decode_segment(segment, samples)
         expected = samples * segment.scale
         if len(decoded) < expected - SAMPLE_RATE * GAP_TOLERANCE and not allow_gaps:
-            raise ValueError("El fitxer s'ha acabat abans del previst")
+            raise ValueError("The recording ended earlier than expected")
         if not len(decoded):
             continue
         if segment.scale == 1.0:

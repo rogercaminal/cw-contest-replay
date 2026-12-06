@@ -36,15 +36,15 @@ def select_clip(
     """
     by_id = {qso.id: qso for qso in qsos}
     if first not in by_id or last not in by_id:
-        raise ValueError("ID de QSO no disponible")
+        raise ValueError("QSO ID not found")
     if not all(math.isfinite(v) and v >= 0 for v in (before, after)):
-        raise ValueError("Els marges han de ser positius o zero")
+        raise ValueError("Lead-in and lead-out must be non-negative")
     start, end = by_id[first].t, by_id[last].t
     if end < start:
-        raise ValueError("El QSO final és anterior a l'inicial")
+        raise ValueError("The last QSO is earlier than the first QSO")
     clip = Clip(start - before, end + after)
     if not 0.1 <= clip.duration <= MAX_CLIP_SECONDS:
-        raise ValueError("Durada admesa: de 0,1 s a 60 min")
+        raise ValueError("Clip duration must be between 0.1 seconds and 60 minutes")
     return clip
 
 
@@ -68,7 +68,7 @@ def best_window(
         Best interval and radio counts, or None for an empty log.
     """
     if seconds <= 0 or not math.isfinite(seconds):
-        raise ValueError("La finestra ha de ser positiva")
+        raise ValueError("Window duration must be positive")
     data = [qso for qso in qsos if not valid_only or qso.valid]
     if not data:
         return None
