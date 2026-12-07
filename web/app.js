@@ -1,7 +1,7 @@
 "use strict";
 
 // Application state: the loaded contest is immutable until the next import.
-const state = { files: [], contest: null, source: null, page: 0, busy: false };
+const state = { files: [], contest: null, source: null, bestWindow: null, page: 0, busy: false };
 const PAGE_SIZE = 50;
 const BLOCK_SECONDS = 600;
 const MAX_CLIP_SECONDS = 3600;
@@ -57,6 +57,8 @@ function sourceSelection() {
 function clearContest(message) {
   state.contest = null;
   state.source = null;
+  state.bestWindow = null;
+  $("bestwindow").hidden = true;
   enableActions(false);
   $("rows").replaceChildren();
   $("recordings").textContent = "Load a contest.";
@@ -242,10 +244,10 @@ function drawClipSummary() {
   const count = state.contest.qsos.filter((qso) =>
     qso.t >= start && qso.t < end && (!config.valid || valid(qso))
   ).length;
-  $("clip").textContent = first.call + " → " + last.call + " · " +
+  $("clip").textContent = "Selected clip: " + first.call + " → " + last.call + " · " +
     formatUtc(start) + " – " + formatUtc(end) + " · " +
     Math.floor(duration / 60) + "m " + (duration % 60).toFixed(1) + "s · " +
-    count + " QSO · " + Math.round(count * 3600 / duration) + " QSO/h";
+    count + " QSO · " + Math.round(count * 3600 / duration) + " QSO/h average";
 }
 
 function timelineBounds() {
@@ -317,14 +319,25 @@ function selectionWindowSeconds() {
 
 async function selectBest() {
   if (!state.contest || state.busy) return;
+  const contest = state.contest;
+  const seconds = selectionWindowSeconds();
+  const validOnly = $("valid").checked;
   try {
     const best = await api("/api/best", {
       log: state.source.log,
-      seconds: selectionWindowSeconds(),
-      valid: $("valid").checked,
+      seconds,
+      valid: validOnly,
     });
+    if (state.contest !== contest || seconds !== selectionWindowSeconds() ||
+        validOnly !== $("valid").checked) return;
     if (!best.count) return;
-    const qsos = state.contest.qsos;
+    state.bestWindow = { ...best, seconds, validOnly };
+    const mins = seconds / 60;
+    const duration = Number.isInteger(mins) ? mins + "-minute" : Number(seconds.toFixed(3)) + "-second";
+    $("bestwindow").textContent = "Best " + duration + " window: " +
+      best.count + (best.count === 1 ? " QSO · " : " QSOs · ") +
+      Math.round(best.count * 3600 / seconds) + " QSO/h";
+    const qsos = contest.qsos;
     chooseClip(qsos.find((q) => q.id === best.first), qsos.find((q) => q.id === best.last));
   } catch (error) {
     $("coverage").className = "err";
@@ -346,6 +359,13 @@ function selectFromTimeline(event) {
 
 function refreshSelection() {
   if (!state.contest) return;
+  const best = state.bestWindow;
+  const config = settings();
+  if (best && (best.first !== config.first || best.last !== config.last ||
+      best.seconds !== selectionWindowSeconds() || best.validOnly !== config.valid)) {
+    state.bestWindow = null;
+  }
+  $("bestwindow").hidden = !state.bestWindow;
   drawTable();
   drawClipSummary();
   drawTimeline();
@@ -423,7 +443,7 @@ $("rows").addEventListener("click", (event) => {
   if (event.target.dataset.last) $("last").value = event.target.dataset.last;
   refreshSelection();
 });
-for (const id of ["first", "last", "before", "after", "offset", "drift", "valid", "gaps"]) {
+for (const id of ["first", "last", "before", "after", "duration", "offset", "drift", "valid", "gaps"]) {
   $(id).addEventListener("change", refreshSelection);
 }
 for (const button of document.querySelectorAll("[data-nudge]")) {

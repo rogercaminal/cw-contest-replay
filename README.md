@@ -31,8 +31,9 @@ Start Docker Desktop on your Mac (Intel or Apple Silicon).
    - Adjust the lead-in and lead-out around the selected QSOs. The clip
      duration can differ from the suggested window. Automatic selection
      leaves room for these margins within the 60-minute export limit.
-   - The summary shows the average QSO/h for the selected clip, including
-     the lead-in and lead-out. It respects **Valid QSOs only**.
+   - The best-window result shows its own QSO count and rate. The selected
+     clip summary shows the average QSO/h including the lead-in and lead-out.
+     Both respect **Valid QSOs only**.
 7. Select **Technical Stereo** or **Classic**. Use **Check audio coverage**,
    then preview 30 seconds or the full clip before exporting at 1080p.
 8. The app saves the MP4 in `output/`. You can play or download it from the
