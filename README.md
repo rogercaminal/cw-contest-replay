@@ -5,16 +5,21 @@ the original stereo RX recordings. During separate reception, R1 is on the
 left and R2 is on the right. The replay preserves the original audio and adds
 each callsign to the on-screen log at its recorded QSO timestamp.
 
-## 1. Run on a Mac with Docker
+## 1. Run on Windows or macOS with Docker
 
-Start Docker Desktop on your Mac (Intel or Apple Silicon).
+- **Windows:** Install and start Docker Desktop with the WSL 2 backend.
+  If the Docker Desktop menu offers **Switch to Linux containers**, select
+  it. Run the commands below from PowerShell. [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
+- **macOS:** Install and start Docker Desktop for your Mac (Intel or Apple
+  silicon). Run the commands below from Terminal. [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/)
 
 1. Extract the ZIP archive.
 2. Copy the **DXN from the main contest computer** and the DXLog MP3 recordings
    into `contests/`. You can create a subfolder per contest. The main DXN
    contains the required log data, so you can leave Cabrillo, CSV and the
    support station's DXN out.
-3. Open Terminal in the extracted folder and run:
+3. In PowerShell or Terminal, change to the extracted folder that contains
+   `compose.yaml` and run:
 
    ```sh
    docker compose up --build
