@@ -1,5 +1,7 @@
 # CW Contest Replay — v0.4.1
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
 Generate synchronized 2BSIQ replay videos from a DXLog contest database and
 the original stereo RX recordings. During separate reception, R1 is on the
 left and R2 is on the right. The replay preserves the original audio and adds
@@ -178,3 +180,13 @@ runtime dependencies. Node is only needed for the JavaScript syntax check.
   the repository.
 - Previews are 960 × 540 at 15 FPS. Exports are 1920 × 1080 at 30 FPS.
   Both preserve the original timeline, including periods of silence.
+
+## 7. License
+
+Copyright (C) 2026 Roger Caminal.
+
+CW Contest Replay is licensed under the GNU General Public License, version 3
+(GPL-3.0-only). See [LICENSE](LICENSE) for the full license text.
+
+Third-party dependencies retain their respective licenses. Contest logs and
+recordings are not covered by this software license.
